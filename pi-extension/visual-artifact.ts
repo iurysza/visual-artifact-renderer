@@ -274,7 +274,8 @@ export default function visualArtifactExtension(pi: ExtensionAPI) {
         projectPath: { type: "string", description: "Directory to derive the project name from. Defaults to caller's cwd." },
         directionInstruction: { type: "string", minLength: 1, description: "Exact instruction returned by choose_visual_artifact_direction; used only to bind this creation to the selected direction." },
         data: { type: "object", description: "Embedded datasets. Max 20 datasets." },
-        nodes: { type: "array", description: "ArtifactNode[]. Max 30 nodes." },
+        // `items` is required: Copilot's Gemini backend rejects array schemas without it (400 invalid_request_body).
+        nodes: { type: "array", items: { type: "object" }, description: "ArtifactNode[]. Max 30 nodes." },
       },
       required: ["slug", "title", "artifactType", "topics", "nodes", "directionInstruction"],
     } as any,
