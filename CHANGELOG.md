@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3](https://github.com/iurysza/visual-artifact-renderer/compare/v1.0.2...v1.0.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* **extension:** give create_visual_artifact nodes an items schema ([d9f9491](https://github.com/iurysza/visual-artifact-renderer/commit/d9f9491aec4ecca3cb70342f8413a7359e1b8ead))
+
 ## [1.0.2](https://github.com/iurysza/visual-artifact-renderer/compare/v1.0.1...v1.0.2) (2026-11-13)
 
 

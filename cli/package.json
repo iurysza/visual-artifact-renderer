@@ -1,6 +1,6 @@
 {
   "name": "@agents/visual-artifact-cli",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Fast self-contained CLI for creating and serving visual artifacts.",
   "type": "module",
   "bin": {
