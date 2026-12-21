@@ -16,7 +16,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261216.1",
     "bun-types": "latest",
-    "typescript": "^5.6.3",
+    "typescript": "^7.1.2",
     "wrangler": "^4.176.0"
   },
   "engines": {
