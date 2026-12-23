@@ -273,3 +273,7 @@ artifacts/             # local generated bundles, gitignored
 The plan nodes (`claim-tree`, `decision`, `call-stack`, `state-machine`, `sequence-diagram`, `box-diagram`, `mockup` and friends) port ideas and the block grammar from Thariq Shihipar's [html-plan](https://github.com/anthropics/claude-plugins-community/tree/main/html-plan) skill. The call-stack idea is credited to @dillon_mulroy. No html-plan code is copied. See [`NOTICE`](./NOTICE).
 
 Key sounds in the promo video: “Single Key Press Sounds” by eklee and qubodup, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), from [OpenGameArt](https://opengameart.org/content/single-key-press-sounds). Trimmed, filtered and mixed under the music.
+
+## License
+
+[MIT](LICENSE). Bundled third-party files keep their own licenses.
