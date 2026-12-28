@@ -14,10 +14,10 @@
     "@agents/visual-artifact-annotations": "file:../shared"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261216.1",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "bun-types": "latest",
     "typescript": "^7.1.2",
-    "wrangler": "^4.176.0"
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": "22.22.3",
