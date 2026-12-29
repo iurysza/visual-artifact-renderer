@@ -7,7 +7,8 @@ import {
 } from "@agents/visual-artifact-annotations/contract"
 
 import { artifactBaseUrl, ConfigValidationError, loadConfig, localBaseUrl } from "../config.ts"
-import { artifactJsonPath, assetsDirPath, bundleDirPath, publishJsonPath } from "../lib/paths.ts"
+import { artifactJsonPath, assetsDirPath, bundleDirPath, metaJsonPath, publishJsonPath } from "../lib/paths.ts"
+import { writeArtifactWithMeta } from "../lib/meta.ts"
 import { createSourceReadContext, readSourceFile, type DiskSourceFileMeta, type SourceReadContext } from "../lib/source-files.ts"
 import { readServerState, serverStateMatchesConfig, serverStatePath } from "../lib/server-lifecycle.ts"
 import type { Logger, ResultData } from "../logger.ts"
@@ -409,7 +410,7 @@ export async function create(
 
     await ensureDir(bundleDir)
     await ensureDir(assetsDirPath(config.artifactsDir, projectName, finalSpec.slug))
-    await writeFile(filePath, serialized, "utf8")
+    await writeArtifactWithMeta(filePath, metaJsonPath(config.artifactsDir, projectName, finalSpec.slug), serialized)
 
     if (opts.serve !== false) {
       await ensureServer(log, config)

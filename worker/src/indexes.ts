@@ -6,6 +6,7 @@ export interface ArtifactListing {
   description?: string
   artifactType?: ArtifactType
   topics?: string[]
+  createdAt?: string
   modifiedAt: string
 }
 
@@ -27,6 +28,7 @@ export interface RecentArtifact {
   description?: string
   artifactType?: ArtifactType
   topics?: string[]
+  createdAt?: string
   modifiedAt: string
   project: string
 }
@@ -118,6 +120,7 @@ export async function buildProjectIndex(bucket: R2Bucket, project: string): Prom
       description: metadata.description,
       artifactType: metadata.artifactType,
       topics: metadata.topics,
+      createdAt: metadata.createdAt,
       modifiedAt: modifiedAt.toISOString(),
     })
   }
@@ -143,6 +146,7 @@ async function buildRecentArtifacts(bucket: R2Bucket): Promise<RecentArtifact[]>
       description: metadata.description,
       artifactType: metadata.artifactType,
       topics: metadata.topics,
+      createdAt: metadata.createdAt,
       modifiedAt: object.uploaded.toISOString(),
     }
   }))
@@ -153,6 +157,7 @@ interface ArtifactMetadata {
   description?: string
   artifactType?: ArtifactType
   topics?: string[]
+  createdAt?: string
 }
 
 function isArtifactType(value: unknown): value is ArtifactType {
@@ -172,6 +177,7 @@ async function readArtifactMetadata(bucket: R2Bucket, project: string, slug: str
       topics: Array.isArray(parsed.topics)
         ? parsed.topics.filter((topic): topic is string => typeof topic === "string" && topic.length > 0)
         : undefined,
+      createdAt: typeof parsed.createdAt === "string" && parsed.createdAt.length > 0 ? parsed.createdAt : undefined,
     }
   } catch {
     return {}

@@ -25,7 +25,12 @@ export interface RecentArtifact {
   description?: string
   artifactType?: ArtifactType
   topics?: string[]
+  /** File or upload time. Orders the library; the calendar never reads it. */
   modifiedAt: string
+  /** Explicit metadata dates, as written. Absent when nothing recorded them. */
+  createdAt?: string
+  updatedAt?: string
+  publishedAt?: string
   project: string
   /** Open annotation threads. Absent from older or static-export indexes. */
   openThreads?: number

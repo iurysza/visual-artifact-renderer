@@ -95,7 +95,7 @@ async function writeLibraryFixture(dir: string): Promise<void> {
   }
   const reviewed = join(dir, "reviews", "reviewed")
   await mkdir(reviewed, { recursive: true })
-  await writeFile(join(reviewed, "artifact.json"), JSON.stringify({ title: "Reviewed", artifactType: "review" }))
+  await writeFile(join(reviewed, "artifact.json"), JSON.stringify({ title: "Reviewed", artifactType: "review", createdAt: "2026-09-01" }))
   const thread = (id: string, status: string, updatedAt: string, body: string) => ({
     id, status, createdAt: updatedAt, updatedAt, anchor: { nodePath: "nodes.0", nodeType: "prose" },
     messages: [{ id: `${id}-m`, author: { name: "R" }, body, createdAt: updatedAt, updatedAt }],
@@ -105,7 +105,8 @@ async function writeLibraryFixture(dir: string): Promise<void> {
     thread("b", "open", "2026-10-02T00:00:00.000Z", "  the last\n row is   incorrect "),
     thread("c", "resolved", "2026-10-03T00:00:00.000Z", "done"),
   ] }))
-  await writeFile(join(reviewed, "publish.json"), JSON.stringify({ version: 1, status: "published" }))
+  await writeFile(join(reviewed, "publish.json"), JSON.stringify({ version: 1, status: "published", publishedAt: "2026-10-04T08:00:00.000Z" }))
+  await writeFile(join(reviewed, "meta.json"), JSON.stringify({ createdAt: "2026-09-30T08:00:00.000Z", updatedAt: "2026-10-03T08:00:00.000Z" }))
   const broken = join(dir, "reviews", "broken-sidecars")
   await mkdir(broken, { recursive: true })
   await writeFile(join(broken, "artifact.json"), JSON.stringify({ title: "Broken" }))
@@ -125,6 +126,9 @@ describe("home index", () => {
       expect(body.recent).toHaveLength(3)
       const reviewed = body.artifacts.find((a: { slug: string }) => a.slug === "reviewed")
       expect(reviewed).toMatchObject({ project: "reviews", openThreads: 2, openExcerpt: "the last row is incorrect", published: true })
+      expect(reviewed).toMatchObject({ createdAt: "2026-09-30T08:00:00.000Z", updatedAt: "2026-10-03T08:00:00.000Z", publishedAt: "2026-10-04T08:00:00.000Z" })
+      const undated = body.artifacts.find((a: { slug: string }) => a.slug === "artifact-0")
+      expect([undated.createdAt, undated.updatedAt, undated.publishedAt]).toEqual([undefined, undefined, undefined])
       const broken = body.artifacts.find((a: { slug: string }) => a.slug === "broken-sidecars")
       expect(broken).toMatchObject({ openThreads: 0, published: false })
       expect(broken.openExcerpt).toBeUndefined()

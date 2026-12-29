@@ -27,7 +27,8 @@ const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const ARTIFACT_TYPE_SET = new Set<string>(ARTIFACT_TYPES)
 
 type Signals = { openThreads: number; openExcerpt?: string; published: boolean }
-type ListEntry = Signals & { slug: string; title?: string; description?: string; artifactType?: string; topics?: string[]; modifiedAt: string }
+type Dates = { createdAt?: string; updatedAt?: string; publishedAt?: string }
+type ListEntry = Signals & Dates & { slug: string; title?: string; description?: string; artifactType?: string; topics?: string[]; modifiedAt: string }
 
 const EXCERPT_MAX = 80
 
@@ -52,6 +53,22 @@ async function readSignals(bundleDir: string): Promise<Signals> {
     openThreads: open.length,
     openExcerpt: line ? (line.length > EXCERPT_MAX ? `${line.slice(0, EXCERPT_MAX - 1)}…` : line) : undefined,
     published: !!publish && typeof publish === "object" && (publish as { status?: unknown }).status === "published",
+  }
+}
+
+function textField(value: unknown, key: string): string | undefined {
+  const field = value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined
+  return typeof field === "string" && field.length > 0 ? field : undefined
+}
+
+// Mirrors readArtifactDates in cli/src/lib/scan.ts.
+async function readDates(bundleDir: string, specCreatedAt?: string): Promise<Dates> {
+  const meta = await readJson(resolve(bundleDir, "meta.json"))
+  const publish = await readJson(resolve(bundleDir, "publish.json"))
+  return {
+    createdAt: textField(meta, "createdAt") ?? specCreatedAt,
+    updatedAt: textField(meta, "updatedAt"),
+    publishedAt: textField(publish, "status") === "published" ? textField(publish, "publishedAt") : undefined,
   }
 }
 
@@ -81,6 +98,7 @@ async function listProject(projectDir: string): Promise<ListEntry[]> {
     const str = (v: unknown) => (typeof v === "string" && v.length > 0 ? v : undefined)
     out.push({
       ...(await readSignals(resolve(projectDir, entry.name))),
+      ...(await readDates(resolve(projectDir, entry.name), str(meta.createdAt))),
       slug: entry.name,
       title: str(meta.title),
       description: str(meta.description),

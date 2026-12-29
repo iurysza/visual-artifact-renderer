@@ -24,6 +24,7 @@ export const BUNDLE_FILES = {
   annotations: "annotations.json",
   assets: "assets",
   publish: "publish.json",
+  meta: "meta.json",
 } as const
 
 export interface BundleRoute {
@@ -82,6 +83,11 @@ export function assetsDirPath(artifactsDir: string, project: string, slug: strin
 /** Absolute path to publish metadata inside a bundle. */
 export function publishJsonPath(artifactsDir: string, project: string, slug: string): string {
   return resolve(artifactsDir, project, slug, BUNDLE_FILES.publish)
+}
+
+/** Absolute path to the CLI-written date sidecar inside a bundle. */
+export function metaJsonPath(artifactsDir: string, project: string, slug: string): string {
+  return resolve(artifactsDir, project, slug, BUNDLE_FILES.meta)
 }
 
 /**

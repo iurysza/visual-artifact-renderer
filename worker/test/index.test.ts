@@ -225,12 +225,13 @@ describe("Worker routes", () => {
 
   test("generates project index from R2 list", async () => {
     const objects = new Map([
-      ["artifacts/demo/hello/artifact.json", { body: '{"title":"Hello"}', uploaded: new Date("2026-01-02T00:00:00Z") }],
+      ["artifacts/demo/hello/artifact.json", { body: '{"title":"Hello","createdAt":"2025-12-31"}', uploaded: new Date("2026-01-02T00:00:00Z") }],
     ])
     const env = envWithObjects(objects)
     const response = await handleRequest(new Request("https://example.com/data/artifacts/demo/index.json"), env, {} as ExecutionContext)
     expect(response.status).toBe(200)
-    const body = (await response.json()) as { project: string; artifacts: Array<{ slug: string; title: string }> }
+    const body = (await response.json()) as { project: string; artifacts: Array<{ slug: string; title: string; createdAt?: string }> }
+    expect(body.artifacts[0].createdAt).toBe("2025-12-31")
     expect(body.project).toBe("demo")
     expect(body.artifacts[0].slug).toBe("hello")
     expect(body.artifacts[0].title).toBe("Hello")

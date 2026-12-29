@@ -146,6 +146,7 @@ Artifact bundles use this layout:
 <artifacts-dir>/<project>/<slug>/
   artifact.json
   annotations.json
+  meta.json      # written by create: createdAt, updatedAt, contentHash
   publish.json   # present after successful --publish
   assets/
 ```

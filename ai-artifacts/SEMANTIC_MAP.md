@@ -94,6 +94,8 @@ Agent JSON
   → ArtifactIndexLoader
   → /data/artifacts/index.json
   → chronological artifact library with search, project filter, and type filter
+  → ?view=calendar: month grid over explicit metadata dates (meta.json, spec createdAt, publish.json), never mtime
+  → &date=2026-07 | 2026-W31 | 2026-07-30 selects a month, ISO week or day
 
 /<project>/
   → ProjectIndexLoader

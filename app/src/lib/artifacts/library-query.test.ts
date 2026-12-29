@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
 import {
+  libraryParamsFromSearch,
+  librarySearch,
   normaliseQuery,
   parseLibraryQuery,
   parseOperator,
@@ -62,5 +64,15 @@ describe("library search query", () => {
     assert.equal(withoutKey("a type:plan is:open type:review", "type"), "a is:open")
     assert.equal(queryText("type:plan agent  runtime is:open"), "agent runtime")
     assert.equal(normaliseQuery("  a   b "), "a b")
+  })
+})
+
+describe("calendar view parameters", () => {
+  test("round-trip, and stay out of the default view", () => {
+    const search = "?q=type%3Aplan&group=project&view=calendar&date=2026-W31"
+    assert.equal(librarySearch(libraryParamsFromSearch(search)), search)
+    assert.equal(librarySearch(libraryParamsFromSearch("?date=2026-W31")), "")
+    assert.equal(librarySearch(libraryParamsFromSearch("?view=calendar&date=2026-W99")), "?view=calendar")
+    assert.equal(librarySearch(libraryParamsFromSearch("?view=board")), "")
   })
 })

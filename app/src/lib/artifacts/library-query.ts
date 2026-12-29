@@ -1,4 +1,5 @@
 import { ARTIFACT_TYPES, type ArtifactType } from "@/lib/contract/artifact-schema"
+import { parseCalendarScope } from "./calendar-scope"
 
 /**
  * Library search query. The raw string is the single source of truth and lives
@@ -123,9 +124,16 @@ export function normaliseQuery(raw: string): string {
 
 export const LIBRARY_GROUP_PARAM = "group"
 
+export const LIBRARY_VIEW_PARAM = "view"
+export const LIBRARY_DATE_PARAM = "date"
+
 export interface LibraryParams {
   q: string
   group?: string
+  /** Absent for the default list. */
+  view?: "calendar"
+  /** Calendar selection: `2026-07`, `2026-W31` or `2026-07-30`. */
+  date?: string
 }
 
 /**
@@ -140,14 +148,26 @@ export function libraryParamsFromSearch(search: string): LibraryParams {
   if (project && parseOperator(`project:${project}`)) parts.unshift(`project:${project}`)
   if (type && parseOperator(`type:${type}`)) parts.unshift(`type:${type}`)
   const group = params.get(LIBRARY_GROUP_PARAM) ?? undefined
-  return { q: normaliseQuery(parts.join(" ")), group: group && /^(project|type)$/.test(group) ? group : undefined }
+  const date = params.get(LIBRARY_DATE_PARAM)
+  return {
+    q: normaliseQuery(parts.join(" ")),
+    group: group && /^(project|type)$/.test(group) ? group : undefined,
+    ...(params.get(LIBRARY_VIEW_PARAM) === "calendar" && {
+      view: "calendar" as const,
+      ...(date && parseCalendarScope(date) && { date }),
+    }),
+  }
 }
 
-export function librarySearch({ q, group }: LibraryParams): string {
+export function librarySearch({ q, group, view, date }: LibraryParams): string {
   const params = new URLSearchParams()
   const query = normaliseQuery(q)
   if (query) params.set("q", query)
   if (group) params.set(LIBRARY_GROUP_PARAM, group)
+  if (view) {
+    params.set(LIBRARY_VIEW_PARAM, view)
+    if (date) params.set(LIBRARY_DATE_PARAM, date)
+  }
   const search = params.toString()
   return search ? `?${search}` : ""
 }

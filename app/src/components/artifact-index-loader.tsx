@@ -29,11 +29,13 @@ import {
   queryText,
   toggleOperator,
   withoutKey,
+  type LibraryParams,
   type LibraryState,
 } from "@/lib/artifacts/library-query"
 import { replaceLocationSearch, useLocationSearch } from "@/lib/navigation/location-search"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
+import { CalendarView } from "@/components/library/calendar-view"
 import {
   CatalogueRow,
   SearchBox,
@@ -100,10 +102,13 @@ function Library({ index }: { index: ArtifactIndex }) {
     setDraft(next)
     setLastUrlQ(next.trim().replace(/\s+/g, " "))
     setLimit(PAGE)
-    replaceLocationSearch(librarySearch({ q: next, group: params.group }))
-  }, [params.group])
+    replaceLocationSearch(librarySearch({ ...params, q: next }))
+  }, [params])
   const setGrouping = (next: LibraryGrouping) =>
-    replaceLocationSearch(librarySearch({ q: draft, group: next === "week" ? undefined : next }))
+    replaceLocationSearch(librarySearch({ ...params, q: draft, group: next === "week" ? undefined : next }))
+  const setView = (view: LibraryParams["view"]) => replaceLocationSearch(librarySearch({ ...params, q: draft, view }))
+  const setDate = (date: string | undefined) => replaceLocationSearch(librarySearch({ ...params, q: draft, date }))
+  const calendar = params.view === "calendar"
 
   const artifacts = useMemo(() => index.artifacts ?? index.recent ?? [], [index])
   const rows = useMemo(() => foldArtifacts(artifacts), [artifacts])
@@ -175,7 +180,7 @@ function Library({ index }: { index: ArtifactIndex }) {
         </Sheet>
       </div>
 
-      {!filtering && strip.rows.length > 0 && <NowStrip strip={strip} now={now} linkTo={linkTo} onShowRecent={() => setQuery("updated:7d")} onShowOpen={() => setQuery("is:open")} />}
+      {!calendar && !filtering && strip.rows.length > 0 && <NowStrip strip={strip} now={now} linkTo={linkTo} onShowRecent={() => setQuery("updated:7d")} onShowOpen={() => setQuery("is:open")} />}
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <aside className="hidden lg:block" aria-label="Filters">{rail}</aside>
@@ -192,12 +197,20 @@ function Library({ index }: { index: ArtifactIndex }) {
               <Link className="lib-link" href={`/${parsed.projects[0]}/${librarySearch({ q: withoutKey(draft, "project") })}`}>Open {parsed.projects[0]} →</Link>
             )}
             <span className="flex-1" />
-            <span className="hidden sm:inline" id="lib-group-label">Group</span>
-            <div className="lib-seg" role="group" aria-labelledby="lib-group-label">
-              {(Object.keys(GROUP_LABELS) as LibraryGrouping[]).map((g) => (
-                <button key={g} type="button" aria-pressed={grouping === g} onClick={() => setGrouping(g)}>{GROUP_LABELS[g]}</button>
-              ))}
+            <div className="lib-seg" role="group" aria-label="View">
+              <button type="button" aria-pressed={!calendar} onClick={() => setView(undefined)}>List</button>
+              <button type="button" aria-pressed={calendar} onClick={() => setView("calendar")}>Calendar</button>
             </div>
+            {!calendar && (
+              <>
+                <span className="hidden sm:inline" id="lib-group-label">Group</span>
+                <div className="lib-seg" role="group" aria-labelledby="lib-group-label">
+                  {(Object.keys(GROUP_LABELS) as LibraryGrouping[]).map((g) => (
+                    <button key={g} type="button" aria-pressed={grouping === g} onClick={() => setGrouping(g)}>{GROUP_LABELS[g]}</button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           {results.length === 0 ? (
@@ -208,6 +221,8 @@ function Library({ index }: { index: ArtifactIndex }) {
                 <button type="button" className="lib-link" onClick={() => setQuery("")}>Clear the search</button>
               </p>
             </div>
+          ) : calendar ? (
+            <CalendarView rows={results} now={now} date={params.date} onDateChange={setDate} href={linkTo} />
           ) : (
             <div key={`${q}|${grouping}`} className="lib-results">
               {groups.map((group) => (

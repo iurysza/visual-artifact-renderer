@@ -9,6 +9,17 @@ export interface ArtifactMeta {
   description?: string
   artifactType?: ArtifactType
   topics?: string[]
+  createdAt?: string
+}
+
+/** Explicit metadata dates, as written. Never derived from file timestamps. */
+export interface ArtifactDates {
+  /** meta.json, else the spec's own createdAt. */
+  createdAt?: string
+  /** meta.json: last content change. */
+  updatedAt?: string
+  /** publish.json, while the bundle is published. */
+  publishedAt?: string
 }
 
 /** Library signals read from bundle sidecars, never from the spec. */
@@ -27,22 +38,24 @@ export interface ProjectIndexEntry {
   lastModifiedAt: string
 }
 
-export interface ArtifactIndexEntry extends ArtifactSignals {
+export interface ArtifactIndexEntry extends ArtifactSignals, ArtifactDates {
   slug: string
   title?: string
   description?: string
   artifactType?: ArtifactType
   topics?: string[]
+  /** File mtime. Orders the library; not a metadata date. */
   modifiedAt: string
   project: string
 }
 
-export interface ArtifactListEntry extends ArtifactSignals {
+export interface ArtifactListEntry extends ArtifactSignals, ArtifactDates {
   slug: string
   title?: string
   description?: string
   artifactType?: ArtifactType
   topics?: string[]
+  /** File mtime. Orders the library; not a metadata date. */
   modifiedAt: string
 }
 
@@ -61,6 +74,7 @@ export async function readArtifactMeta(filePath: string): Promise<ArtifactMeta> 
       topics: Array.isArray(parsed.topics)
         ? parsed.topics.filter((topic: unknown): topic is string => typeof topic === "string" && topic.length > 0)
         : undefined,
+      createdAt: textField(parsed, "createdAt"),
     }
   } catch {
     return {}
@@ -74,6 +88,21 @@ async function readJson(filePath: string): Promise<unknown> {
     return JSON.parse(await readFile(filePath, "utf8"))
   } catch {
     return undefined
+  }
+}
+
+function textField(value: unknown, key: string): string | undefined {
+  const field = value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined
+  return typeof field === "string" && field.length > 0 ? field : undefined
+}
+
+export async function readArtifactDates(bundleDir: string, specCreatedAt?: string): Promise<ArtifactDates> {
+  const meta = await readJson(join(bundleDir, BUNDLE_FILES.meta))
+  const publish = await readJson(join(bundleDir, BUNDLE_FILES.publish))
+  return {
+    createdAt: textField(meta, "createdAt") ?? specCreatedAt,
+    updatedAt: textField(meta, "updatedAt"),
+    publishedAt: textField(publish, "status") === "published" ? textField(publish, "publishedAt") : undefined,
   }
 }
 
@@ -116,8 +145,10 @@ export async function listProjectArtifacts(projectDir: string): Promise<Artifact
       const stats = await stat(artifactJson)
       const meta = await readArtifactMeta(artifactJson)
       const signals = await readArtifactSignals(join(projectDir, slug))
+      const dates = await readArtifactDates(join(projectDir, slug), meta.createdAt)
       artifacts.push({
         ...signals,
+        ...dates,
         slug,
         title: meta.title,
         description: meta.description,
