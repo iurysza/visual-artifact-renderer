@@ -27,6 +27,16 @@ async function render(spec: Pick<VisualArtifactSpec, "title" | "nodes">) {
   })
 }
 
+/** Mermaid renders asynchronously, after its chunks load. */
+async function waitForDrawing(selector: string): Promise<Element> {
+  for (let i = 0; i < 200; i++) {
+    const svg = container.querySelector(`${selector} .mm-canvas svg`)
+    if (svg) return svg
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 25)))
+  }
+  throw new Error(`No drawing in ${selector}: ${container.querySelector("[role=alert]")?.textContent ?? "still rendering"}`)
+}
+
 const decision = (id: string): ArtifactNode =>
   ({
     type: "decision",
@@ -46,6 +56,9 @@ describe("plan adapters (DOM)", () => {
     }
     if (!("CSS" in globalThis) || !globalThis.CSS) (globalThis as Record<string, unknown>).CSS = { escape: (s: string) => s }
     window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList
+    // jsdom has no layout. Mermaid draws real SVG here, so give the code that measures it a box.
+    Object.assign(dom.window.SVGElement.prototype, { getBBox: () => ({ x: 0, y: 0, width: 100, height: 60 }) })
+    Object.assign(globalThis, { ResizeObserver: class { observe() {} unobserve() {} disconnect() {} } })
     globalThis.requestAnimationFrame = (cb) => setTimeout(cb, 0) as unknown as number
     container = document.createElement("div")
     document.body.appendChild(container)
@@ -112,16 +125,30 @@ describe("plan adapters (DOM)", () => {
         } as ArtifactNode,
       ],
     })
+    const drawing = await waitForDrawing("[data-state-machine]")
+    assert.deepEqual([...drawing.querySelectorAll<SVGGElement>("g.node[data-state]")].map((el) => [el.dataset.state, el.textContent]), [["idle", "idle"], ["busy", "busy"], ["done", "done"]])
+    assert.deepEqual([...drawing.querySelectorAll<SVGPathElement>("path[data-sm-event]")].map((el) => el.dataset.smEvent), ["start", "finish"])
     const screens = container.querySelectorAll<HTMLElement>("[data-screen]")
     assert.deepEqual([...screens].map((s) => s.hidden), [false, true])
-    const busy = container.querySelector<SVGGElement>('[data-state="busy"]')!
+    const busy = drawing.querySelector<SVGGElement>('g.node[data-state="busy"]')!
     await act(async () => busy.dispatchEvent(new window.MouseEvent("click", { bubbles: true })))
-    assert.equal(container.querySelector('[data-state="busy"]')?.getAttribute("aria-pressed"), "true", "click selects busy")
+    assert.equal(container.querySelector('button[data-state="busy"]')?.getAttribute("aria-pressed"), "true", "click selects busy")
+    assert.equal(container.querySelector(".sm-selected")?.textContent, "busy", "drawing keeps its labels and marks busy")
     assert.deepEqual([...container.querySelectorAll<HTMLElement>("[data-screen]")].map((s) => s.hidden), [true, false])
     const trace = container.querySelector<HTMLButtonElement>('button[aria-label="Step trace happy"]')!
     await act(async () => trace.click())
     await act(async () => trace.click())
-    assert.equal(container.querySelector('[data-state="busy"]')?.getAttribute("aria-pressed"), "true", "trace step 2 is busy")
+    assert.equal(container.querySelector('button[data-state="busy"]')?.getAttribute("aria-pressed"), "true", "trace step 2 is busy")
+  })
+
+  it("map draws HTML labels and tags nodes, edges and edge labels", async () => {
+    const props = { caption: "Cycle", nodes: [{ id: "a", label: "A <T>" }, { id: "b", label: "B" }, { id: "c", label: "C" }], edges: ["a -> b", "b -> c : go", "c -> a : back"] }
+    await render({ title: "Map", nodes: [{ type: "map", props } as unknown as ArtifactNode] })
+    const drawing = await waitForDrawing("[data-map]")
+    assert.deepEqual([...drawing.querySelectorAll(".mm-t")].map((el) => el.textContent), ["A <T>", "B", "C"])
+    assert.deepEqual([...drawing.querySelectorAll<SVGGElement>("[data-mm-node]")].map((el) => el.dataset.mmNode), ["n0", "n1", "n2"])
+    const edges = [...drawing.querySelectorAll<SVGGElement>(".edgePaths > [data-mm-edge]")]
+    assert.deepEqual(edges.map((el) => el.querySelectorAll(".marker").length), [1, 1, 1], "the reversed edge keeps one arrowhead")
   })
 
   it("sequence renders bare without the discontinued DIAGRAM frame", async () => {
@@ -132,6 +159,9 @@ describe("plan adapters (DOM)", () => {
       steps: [{ kind: "message", from: "a", to: "b", text: "hi" }],
     }
     await render({ title: "t", nodes: [{ type: "sequence", props } as unknown as ArtifactNode] })
+    const drawing = await waitForDrawing("[data-sequence-diagram]")
+    assert.equal(drawing.querySelector(".messageText")?.textContent, "hi")
+    assert.equal(drawing.querySelector<SVGElement>(".messageLine0")?.dataset.step, "0")
     const bare = container.querySelector("[data-sequence-diagram]")!
     assert.ok(!bare.className.includes("border") && !bare.className.includes("rounded"), "editorial node has no frame")
     assert.ok(!/diagram/i.test(bare.firstElementChild?.textContent ?? ""), "no DIAGRAM header chip")

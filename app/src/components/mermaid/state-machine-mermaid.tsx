@@ -10,9 +10,9 @@ import { compileMachine, isProposed, type CompiledMachine, type MachineInput } f
 import { renderMermaidSvg, useDocumentTheme } from "./mermaid-diagram"
 import { mermaidThemeVariables } from "./mermaid-theme"
 import { MermaidScrollFrame } from "./scroll-frame"
-import { cropToContent } from "./map-mermaid"
+import { cropToContent, edgeLabelsById } from "./map-mermaid"
 
-const STATE_CONFIG = { useMaxWidth: false, padding: 10, nodeSpacing: 60, rankSpacing: 70, defaultRenderer: "dagre-wrapper" } as const
+const STATE_CONFIG = { useMaxWidth: false, padding: 10, nodeSpacing: 60, rankSpacing: 70 } as const
 
 export function useMachineSvg(input: MachineInput): { svg: string; compiled: CompiledMachine; error: string | null } {
   const rawId = useId()
@@ -36,11 +36,11 @@ export function useMachineSvg(input: MachineInput): { svg: string; compiled: Com
 
 /** Tag states and transitions, apply per-event styling, mark the selected state. */
 export function decorateMachineSvg(root: HTMLElement, input: MachineInput, compiled: CompiledMachine, selected: string) {
-  const paths = Array.from(root.querySelectorAll<SVGPathElement>(".edgePaths path"))
-  const labels = Array.from(root.querySelectorAll<SVGGElement>(".edgeLabels > .edgeLabel, .edgeLabels > g > .edgeLabel"))
+  const groups = Array.from(root.querySelectorAll<SVGGElement>(".edgePaths > g.transition"))
+  const labels = edgeLabelsById(root)
   compiled.transitions.forEach((eventIndex, i) => {
-    const path = paths[i]
-    const label = labels[i]
+    const path = groups[i]?.querySelector<SVGPathElement>(":scope > path:not(.marker)")
+    const label = labels.get(groups[i]?.dataset.id)
     if (path) path.dataset.smTransition = String(i)
     if (eventIndex === null) return
     const e = input.events[eventIndex]
@@ -57,8 +57,7 @@ export function decorateMachineSvg(root: HTMLElement, input: MachineInput, compi
   })
   const byMermaidId = new Map([...compiled.stateIds].map(([id, m]) => [m, id]))
   root.querySelectorAll<SVGGElement>("g.node").forEach((el) => {
-    const m = /state-(s\d+)-/.exec(el.id)
-    const id = m ? byMermaidId.get(m[1]) : undefined
+    const id = byMermaidId.get(el.dataset.id ?? "")
     if (!id) return
     el.dataset.state = id
     el.classList.toggle("sm-selected", id === selected)

@@ -12,6 +12,7 @@ import { Maximize2Icon, XIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useMountedLabels } from "./load-mermaid"
 import { svgNaturalSize } from "./mermaid-theme"
 import { cn } from "@/lib/utils"
 import {
@@ -65,6 +66,7 @@ export function MermaidViewport({
     zoomScale,
     handleKeyDown,
   } = useMermaidViewbox(svg)
+  useMountedLabels(svgMountRef, svg)
 
   const viewportRef = useRef<HTMLDivElement>(null)
   const pointersRef = useRef(new Map<number, PointerPosition>())

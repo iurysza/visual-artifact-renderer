@@ -23,6 +23,7 @@
   "dependencies": {
     "@agents/visual-artifact-annotations": "file:../shared",
     "@base-ui/react": "^1.10.0",
+    "@mermaid-js/plugin-html-labels": "13.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
