@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/iurysza/visual-artifact-renderer/compare/v1.0.3...v1.1.0) (2026-12-29)
+
+
+### Features
+
+* add calendar view to the artifact library ([9f1adbb](https://github.com/iurysza/visual-artifact-renderer/commit/9f1adbbb1018c114adde20530d79ac7c10676291))
+
 ## [1.0.3](https://github.com/iurysza/visual-artifact-renderer/compare/v1.0.2...v1.0.3) (2026-12-01)
 
 
