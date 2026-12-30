@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 
+import { loadMermaid } from "./load-mermaid"
 import { MermaidViewport } from "./mermaid-viewport"
 import { mermaidThemeVariables, svgNaturalSize } from "./mermaid-theme"
 
@@ -73,7 +74,7 @@ export function useDocumentTheme(): DocumentTheme {
  */
 export async function renderMermaidSvg(id: string, code: string, config: Record<string, unknown> = {}): Promise<string> {
   const rendered = await enqueueMermaidRender(async () => {
-    const { default: mermaid } = await import("mermaid")
+    const mermaid = await loadMermaid()
     const vars = mermaidThemeVariables()
     mermaid.initialize({
       startOnLoad: false,
@@ -142,7 +143,7 @@ export function MermaidDiagram({
         setSvg("")
 
         const rendered = await enqueueMermaidRender(async () => {
-          const { default: mermaid } = await import("mermaid")
+          const mermaid = await loadMermaid()
 
           mermaid.initialize({
             startOnLoad: false,

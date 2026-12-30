@@ -49,7 +49,7 @@ it("narrow map list retains node labels, edges and proposed states", () => {
 it("map crop includes HTML labels outside the SVG group bounds", () => {
   const attributes = new Map<string, string>()
   const svg = {
-    querySelector: () => ({ getBBox: () => ({ x: 0, y: 0, width: 100, height: 60 }) }),
+    getBBox: () => ({ x: 0, y: 0, width: 100, height: 60 }),
     querySelectorAll: () => [{ getBoundingClientRect: () => ({ left: -5, top: -4, right: 120, bottom: 90 }) }],
     getScreenCTM: () => ({ inverse: () => ({}) }),
     createSVGPoint: () => ({ x: 0, y: 0, matrixTransform() { return { x: this.x, y: this.y } } }),

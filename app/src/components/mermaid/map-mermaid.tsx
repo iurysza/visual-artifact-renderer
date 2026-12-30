@@ -23,7 +23,6 @@ const FLOWCHART_CONFIG = {
   rankSpacing: 36,
   padding: 4,
   wrappingWidth: 130,
-  defaultRenderer: "dagre-wrapper",
 } as const
 
 export type MapRender = { svg: string; compiled: CompiledMap }
@@ -58,40 +57,45 @@ export function useMapSvg(input: MapInput): { svg: string; compiled: CompiledMap
 
 /**
  * Style the rendered SVG per edge. Mermaid's linkStyle cannot take CSS variables, so colours
- * and dashes are set here. Edges and edge labels render in declaration order.
+ * and dashes are set here. Edges render in declaration order; labels
+ * exist only for labelled edges and share their edge's data-id.
  * Tags each with data-mm-edge="<index>" so `story` can find them.
  */
 export function decorateMapSvg(root: HTMLElement, compiled: CompiledMap) {
-  const paths = Array.from(root.querySelectorAll<SVGPathElement>(".edgePaths path.flowchart-link"))
-  const labels = Array.from(root.querySelectorAll<SVGGElement>(".edgeLabels > .edgeLabel, .edgeLabels > g > .edgeLabel"))
+  const groups = Array.from(root.querySelectorAll<SVGGElement>(".edgePaths > g.flowchart-link"))
+  const labels = edgeLabelsById(root)
   compiled.edges.forEach((edge, i) => {
     const { colour, dashed, proposed } = edgeStroke(edge.spec)
-    const path = paths[i]
-    if (path) {
-      path.dataset.mmEdge = String(i)
+    const group = groups[i]
+    const path = group?.querySelector<SVGPathElement>(":scope > path:not(.marker)")
+    if (group && path) {
+      group.dataset.mmEdge = String(i)
       path.style.stroke = colour
       path.style.strokeWidth = edge.spec.style === "bold" ? "2.2px" : "1.3px"
       path.style.strokeDasharray = dashed ? (proposed ? "7 5" : "3 5") : ""
       path.style.strokeOpacity = proposed ? "1" : "0.7"
       // Cycle-closing edges are laid out forward; hide the arrowhead at the far end.
-      if (edge.reversed) path.removeAttribute("marker-end")
+      if (edge.reversed) Array.from(group.querySelectorAll(":scope > path.marker")).at(-1)?.remove()
     }
-    const label = labels[i]
+    const label = labels.get(group?.dataset.id)
     if (label) label.dataset.mmEdge = String(i)
   })
   cropToContent(root.querySelector("svg"))
   root.querySelectorAll<SVGGElement>(".node").forEach((el) => {
-    const m = /flowchart-(n\d+)-/.exec(el.id)
-    if (m) el.dataset.mmNode = m[1]
+    if (el.dataset.id) el.dataset.mmNode = el.dataset.id
   })
+}
+
+/** Rendered edge labels keyed by the data-id they share with their edge. */
+export function edgeLabelsById(root: HTMLElement): Map<string | undefined, SVGGElement> {
+  const labels = root.querySelectorAll<SVGGElement>(".edgeLabels > g.edgeLabel[data-id]")
+  return new Map(Array.from(labels, (label) => [label.dataset.id, label]))
 }
 
 /** Trim empty margin: viewBox = content bounds plus a small pad. Width/height become natural px. */
 export function cropToContent(svg: SVGSVGElement | null) {
   if (!svg) return
-  const group = svg.querySelector<SVGGElement>(":scope > g")
-  if (!group) return
-  const box = group.getBBox()
+  const box = svg.getBBox()
   let left = box.x
   let top = box.y
   let right = box.x + box.width

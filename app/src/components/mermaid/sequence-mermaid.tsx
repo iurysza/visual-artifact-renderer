@@ -22,7 +22,7 @@ export function useSequenceSvg(input: SeqInput): { svg: string; compiled: Compil
     let cancelled = false
     const fontsReady = document.fonts?.ready ?? Promise.resolve()
     fontsReady
-      .then(() => renderMermaidSvg(`${baseId}-${theme}`, compiled.code, { sequence: SEQ_CONFIG, themeVariables: { ...mermaidThemeVariables(), fontSize: "14px" } }))
+      .then(() => renderMermaidSvg(`${baseId}-${theme}`, compiled.code, { htmlLabels: false, sequence: SEQ_CONFIG, themeVariables: { ...mermaidThemeVariables(), fontSize: "14px" } }))
       .then((svg) => !cancelled && setState({ svg, error: null }))
       .catch((e) => !cancelled && setState({ svg: "", error: e instanceof Error ? e.message : "Could not render sequence" }))
     return () => {

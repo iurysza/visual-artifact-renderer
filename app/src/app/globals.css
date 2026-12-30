@@ -679,7 +679,8 @@ html.dark {
 .mm-canvas .nodeLabel, .mm-canvas .nodeLabel p { margin: 0; color: var(--ink); line-height: 1.25; }
 .mm-canvas .edgeLabel, .mm-canvas .edgeLabel p, .mm-canvas .edgeLabel span { background: var(--paper) !important; color: var(--ink); font-size: var(--fs-meta); opacity: 1; }
 .mm-canvas .edgeLabel p { margin: 0; padding: 1px 4px; }
-.mm-canvas .edgePaths path { fill: none; }
+.mm-canvas .edgePaths path:not(.marker) { fill: none; }
+.mm-canvas .edgeLabels rect { fill: var(--paper); stroke: none; }
 .mm-canvas .marker { fill: var(--ink-muted); stroke: var(--ink-muted); }
 .mm-n { display: grid; grid-template-columns: 20px auto; column-gap: 6px; align-items: baseline; text-align: left; padding: 2px 0 4px; border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); white-space: normal; max-width: 190px; width: max-content; font-size: var(--fs-small); color: var(--ink); }
 .mm-t { font-weight: 600; font-family: var(--font-serif); font-size: calc(var(--fs-small) + 2px); grid-column: 2; }
@@ -778,14 +779,14 @@ html.dark {
 /* state-machine (Mermaid stateDiagram) */
 .mm-state .node rect, .mm-state .node path, .mm-state .node polygon { fill: var(--background) !important; stroke: var(--rule-strong) !important; stroke-width: 1.2px !important; }
 .mm-state .node circle { fill: var(--ink) !important; stroke: var(--ink) !important; }
+.mm-state .node circle.state-end { fill: var(--background) !important; }
 .mm-state .nodeLabel, .mm-state .nodeLabel p { font-family: var(--font-sans); font-size: 14px; font-weight: 400; color: var(--ink); }
 .mm-state .node { cursor: pointer; }
 .mm-state .node.sm-selected rect, .mm-state .node.sm-selected path { stroke: var(--ink) !important; stroke-width: 3px !important; }
-.mm-state .node.sm-selected .nodeLabel, .mm-state .node.sm-selected .nodeLabel p { font-weight: 700; }
+.mm-state .node.sm-selected .nodeLabel, .mm-state .node.sm-selected .nodeLabel p { font-weight: 700 !important; }
 .mm-state .node.sm-proposed rect, .mm-state .node.sm-proposed path { stroke: var(--signal-new) !important; stroke-dasharray: 7 5; }
 .mm-state .edgeLabel p { padding: 0 2px; }
 .mm-state .edgeLabel rect { fill: var(--background) !important; opacity: 1; }
-.mm-state .edgePaths path { fill: none; }
 .mm-state .edgeLabel, .mm-state .edgeLabel p, .mm-state .edgeLabel span, .mm-state .labelBkg { background: var(--background) !important; background-color: var(--background) !important; }
 /* sequence (Mermaid sequenceDiagram) */
 .mm-seq .actor { fill: var(--background) !important; stroke: var(--rule-strong) !important; stroke-width: 1.2px !important; }
@@ -793,8 +794,9 @@ html.dark {
 .mm-seq .actor-line { stroke: var(--ink) !important; stroke-opacity: 0.25; stroke-dasharray: 2 5; }
 .mm-seq .messageText { fill: var(--ink) !important; stroke: var(--background) !important; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke;  font-family: var(--font-sans); font-size: 14px; }
 .mm-seq .sequenceNumber { fill: var(--ink) !important; stroke: none !important; font-family: var(--font-sans); font-size: 13px !important; font-weight: 600; }
-.mm-seq marker circle { fill: var(--background) !important; stroke: var(--ink) !important; stroke-width: 1.2px; r: 6px; }
+.mm-seq .sequenceNumberCircle { fill: var(--background) !important; stroke: var(--ink) !important; stroke-width: 1.8px; r: 12px; }
 .mm-seq .note { fill: var(--background) !important; stroke: var(--rule) !important; stroke-dasharray: 3 4; }
 .mm-seq .noteText, .mm-seq .noteText tspan { fill: var(--ink-muted) !important; font-family: var(--font-sans); font-size: 14px; font-style: italic; }
-.mm-seq #arrowhead path, .mm-seq #crosshead path { fill: var(--ink-muted) !important; stroke: var(--ink-muted) !important; }
+.mm-seq .arrowhead { stroke: var(--ink-muted) !important; }
+.mm-seq polygon.arrowhead { fill: var(--ink-muted) !important; }
 .mm-seq .labelBox { fill: var(--background) !important; stroke: none !important; }

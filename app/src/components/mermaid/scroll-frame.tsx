@@ -2,14 +2,18 @@
 
 // Shared sideways-scroll frame for Mermaid drawings. Shows a soft right-edge fade while
 // more content waits off-screen, so a clipped diagram reads as scrollable.
-import { useEffect, useState, type HTMLAttributes, type RefObject } from "react"
+import { useEffect, useMemo, useState, type HTMLAttributes, type RefObject } from "react"
 
 import { cn } from "@/lib/utils"
+import { useMountedLabels } from "./load-mermaid"
 
 type Props = HTMLAttributes<HTMLDivElement> & { frameRef: RefObject<HTMLDivElement | null>; html: string }
 
 export function MermaidScrollFrame({ frameRef, html, className, ...rest }: Props) {
   const [more, setMore] = useState(false)
+  // Stable identity: a new object makes React reset innerHTML and drop labels and decoration.
+  const markup = useMemo(() => ({ __html: html }), [html])
+  useMountedLabels(frameRef, html)
   useEffect(() => {
     const el = frameRef.current
     if (!el) return
@@ -29,7 +33,7 @@ export function MermaidScrollFrame({ frameRef, html, className, ...rest }: Props
       <div
         ref={frameRef}
         className={cn("mm-canvas overflow-x-auto overflow-y-hidden overscroll-x-contain", className)}
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={markup}
         {...rest}
       />
       <div
